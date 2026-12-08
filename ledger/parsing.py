@@ -25,7 +25,7 @@ def _timestamp(value: object, broker: str) -> datetime:
     result = datetime.fromisoformat(text.replace("Z", "+00:00"))
     if result.tzinfo is None:
         raise ValueError("JSON execution timestamp requires an offset")
-    return result.astimezone(timezone.utc).replace(microsecond=0)
+    return result.astimezone(timezone.utc)
 
 
 def _raw_json(value: Any) -> str:
@@ -94,7 +94,7 @@ def _csv_file(path: Path, broker: str, result: ParseResult) -> None:
         raw = "".join(lines[start:reader.line_num]).rstrip("\r\n")
         if not raw.strip():
             continue
-        if len(row) != len(header):
+        if len(row) > len(header):
             raise LedgerError(f"{path.name}:{start + 1}: unexpected CSV field count")
         values = dict(zip(["date", "ticker", "side", "quantity", "price"] +
                           (["fee"] if broker == "A" else ["currency", "fee"]), row))

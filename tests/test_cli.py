@@ -56,6 +56,19 @@ def read_csv(path):
 
 
 class CliTests(unittest.TestCase):
+    def test_fractional_timestamps_do_not_create_false_duplicates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_inputs(root, orders=[{"symbol": "AAPL", "side": "BUY", "currency": "USD", "fills": [
+                {"executed_at": "2026-04-01T00:00:00.100Z", "quantity": "1", "price": "10"},
+                {"executed_at": "2026-04-01T00:00:01.900Z", "quantity": "1", "price": "10"},
+            ]}])
+            process = run_cli(root, "http://127.0.0.1:1")
+            self.assertEqual(process.returncode, 0, process.stderr)
+            ledger = read_csv(root / "output/ledger.csv")
+            self.assertEqual([r["executed_at_utc"] for r in ledger], ["2026-04-01T00:00:00Z", "2026-04-01T00:00:01Z"])
+            self.assertEqual(read_csv(root / "output/anomalies.csv"), [])
+
     def test_fetches_earlier_anchor_when_no_rate_exists_in_range(self):
         def response(path):
             if ".." in urlsplit(path).path:

@@ -35,7 +35,8 @@ def build_ledger(parsed: ParseResult, rates: FxRates) -> LedgerResult:
             except KeyError as exc:
                 raise LedgerError(f"Missing FX for {trade.currency} on {day}") from exc
         converted.append(LedgerTrade(trade, fx, trade.price * fx.rate, trade.fee * fx.rate))
-    converted.sort(key=lambda row: (row.trade.executed_at, row.trade.trade_id))
+    # FIFO follows the written ledger order; duplicate comparison above uses exact instants.
+    converted.sort(key=lambda row: (row.trade.executed_at.replace(microsecond=0), row.trade.trade_id))
     summaries: dict[str, TickerPnl] = {}
     lots: dict[str, deque[_Lot]] = {}
     for row in converted:

@@ -6,17 +6,17 @@ from ledger.calculation import build_ledger
 from ledger.models import ParseResult, Trade
 
 
-def trade(broker, row, side, quantity, price, fee="0", seconds=0, currency="USD"):
+def trade(broker, row, side, quantity, price, fee="0", seconds=0, currency="USD", microseconds=0):
     return Trade(broker, f"broker_{broker.lower()}.csv", row, f"raw-{row}",
-                 datetime(2026, 4, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds),
+                 datetime(2026, 4, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds, microseconds=microseconds),
                  "AAPL", side, D(quantity), D(price), currency, D(fee))
 
 
 class CalculationTests(unittest.TestCase):
     def test_sorts_same_timestamp_by_plain_string_id_before_fifo(self):
         result = build_ledger(ParseResult([
-            trade("A", 2, "BUY", "5", "10"),
-            trade("A", 10, "SELL", "5", "20"),
+            trade("A", 2, "BUY", "5", "10", microseconds=100000),
+            trade("A", 10, "SELL", "5", "20", microseconds=900000),
         ]), {})
         self.assertEqual([r.trade.trade_id for r in result.ledger], ["A-10", "A-2"])
         self.assertEqual(result.pnl[0].open_quantity, D(5))

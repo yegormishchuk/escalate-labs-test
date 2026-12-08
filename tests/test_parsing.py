@@ -9,6 +9,25 @@ from ledger.parsing import parse_inputs
 
 
 class ParsingTests(unittest.TestCase):
+    def test_short_csv_rows_are_validated_and_missing_trailing_fee_is_zero(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "broker_a.csv").write_text(
+                'Date,Symbol,Side,Quantity,Price,Commission\n'
+                '04/01/2026,AAPL,BUY\n'
+                '04/01/2026,AAPL,BUY,1,10\n'
+                '04/02/2026,AAPL,BUY,2,11,1\n', encoding="utf-8"
+            )
+            (root / "broker_b.csv").write_text('Trade Date;Instrument;Direction;Quantity;Price;Currency;Fee\n', encoding="utf-8")
+            (root / "broker_c.json").write_text('{"orders":[]}', encoding="utf-8")
+            result = parse_inputs(root)
+        self.assertEqual([t.trade_id for t in result.trades], ["A-3", "A-4"])
+        self.assertEqual(result.trades[0].fee, Decimal(0))
+        self.assertEqual([(a.source_row, a.reason, a.raw) for a in result.anomalies], [
+            (2, "unparseable_number", "04/01/2026,AAPL,BUY"),
+            (2, "unparseable_number", "04/01/2026,AAPL,BUY"),
+        ])
+
     def test_json_raw_preserves_numeric_precision_and_null_ticker_is_missing(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -63,7 +82,7 @@ class ParsingTests(unittest.TestCase):
             )
             (root / "broker_c.json").write_text(json.dumps({"orders": [
                 {"symbol": "msft", "side": "B", "currency": "USD", "fills": [
-                    {"executed_at": "2026-04-02T00:30:00+02:00", "quantity": "3", "price": 20},
+                    {"executed_at": "2026-04-02T00:30:00.123456+02:00", "quantity": "3", "price": 20},
                 ]},
                 {"symbol": "MSFT", "side": "s", "currency": "USD", "fills": [
                     {"executed_at": "2026-04-02T12:00:00Z", "quantity": "1", "price": 21},
@@ -75,7 +94,7 @@ class ParsingTests(unittest.TestCase):
         a, b, c, sell = result.trades
         self.assertEqual((a.ticker, a.quantity, a.fee), ("AAPL", Decimal("0.004"), Decimal(0)))
         self.assertEqual((b.ticker, b.price, b.fee, b.currency), ("SAP", Decimal("1179.46"), Decimal("2.50"), "EUR"))
-        self.assertEqual(c.executed_at, datetime(2026, 4, 1, 22, 30, tzinfo=timezone.utc))
+        self.assertEqual(c.executed_at, datetime(2026, 4, 1, 22, 30, microsecond=123456, tzinfo=timezone.utc))
         self.assertEqual(sell.side, "SELL")
 
 

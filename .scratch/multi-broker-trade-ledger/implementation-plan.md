@@ -19,7 +19,7 @@
 - [x] Parsing: `ledger/models.py`, `ledger/parsing.py`, `tests/test_parsing.py`. Public `parse_inputs(Path) -> ParseResult`. Tracer test: BOM/blank lines/EU grouped decimals/JSON UTC fill numbering produce normalized trades; add invalid-row tests in successive red/green cycles.
 - [x] Calculation: `ledger/calculation.py`, `tests/test_calculation.py`. Public `build_ledger(ParseResult, rates) -> LedgerResult`. Tracer test: known cross-broker FIFO gives literal expected profit and quantity; successive tests cover duplicate chains, oversells, all fees and same-time string ID sorting.
 - [x] FX and CLI: `ledger/fx.py`, `ledger/output.py`, `ledger/__main__.py`, `tests/test_cli.py`. CLI tracer uses local HTTP fixture and checks literal CSV values; subsequent tests cover holiday fallback, unrounded calculations, fatal errors preserving output, and USD without HTTP.
-- [ ] Delivery: generate real `output/*.csv`, README, NOTES, development typecheck configuration; run individual test files regularly and full suite at end; commit explicit task files, review against pre-implementation baseline, commit fixes separately.
+- [x] Delivery: generate real `output/*.csv`, README, NOTES, development typecheck configuration; run individual test files regularly and full suite at end; commit explicit task files, review against pre-implementation baseline, commit fixes separately.
 
 ## Review focus
 
@@ -37,3 +37,5 @@ Use `python -m unittest tests.test_parsing -v`, then the corresponding calculati
 
 - Current branch is `main`, with no initial commit. An empty initial commit provides a stable review base without staging unrelated pre-existing files.
 - The supplied input data and agreed specification/glossary are deliverable context; stage them explicitly. Existing agent skills are left untouched.
+
+- Final verification: 16 tests pass, strict mypy clean, both review findings fixed with regression tests. Real output hashes unchanged. GitHub publication remains pending explicit approval after automatic review rejected the push.
