@@ -1,0 +1,10 @@
+[project]
+name = "multi-broker-ledger"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["ledger"]
