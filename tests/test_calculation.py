@@ -13,6 +13,16 @@ def trade(broker, row, side, quantity, price, fee="0", seconds=0, currency="USD"
 
 
 class CalculationTests(unittest.TestCase):
+    def test_sorts_same_timestamp_by_plain_string_id_before_fifo(self):
+        result = build_ledger(ParseResult([
+            trade("A", 2, "BUY", "5", "10"),
+            trade("A", 10, "SELL", "5", "20"),
+        ]), {})
+        self.assertEqual([r.trade.trade_id for r in result.ledger], ["A-10", "A-2"])
+        self.assertEqual(result.pnl[0].open_quantity, D(5))
+        self.assertEqual(result.pnl[0].realized_pnl_usd, D(0))
+        self.assertEqual(result.anomalies[0].reason, "sell_exceeds_holdings")
+
     def test_oversell_does_not_consume_future_buys_and_keeps_its_entire_fee(self):
         result = build_ledger(ParseResult([
             trade("A", 2, "BUY", "5", "10", "1"),

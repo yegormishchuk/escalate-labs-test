@@ -16,9 +16,9 @@
 
 ## Tasks
 
-- [ ] Parsing: `ledger/models.py`, `ledger/parsing.py`, `tests/test_parsing.py`. Public `parse_inputs(Path) -> ParseResult`. Tracer test: BOM/blank lines/EU grouped decimals/JSON UTC fill numbering produce normalized trades; add invalid-row tests in successive red/green cycles.
-- [ ] Calculation: `ledger/calculation.py`, `tests/test_calculation.py`. Public `build_ledger(ParseResult, rates) -> LedgerResult`. Tracer test: known cross-broker FIFO gives literal expected profit and quantity; successive tests cover duplicate chains, oversells, all fees and same-time string ID sorting.
-- [ ] FX and CLI: `ledger/fx.py`, `ledger/output.py`, `ledger/__main__.py`, `tests/test_cli.py`. CLI tracer uses local HTTP fixture and checks literal CSV values; subsequent tests cover holiday fallback, unrounded calculations, fatal errors preserving output, and USD without HTTP.
+- [x] Parsing: `ledger/models.py`, `ledger/parsing.py`, `tests/test_parsing.py`. Public `parse_inputs(Path) -> ParseResult`. Tracer test: BOM/blank lines/EU grouped decimals/JSON UTC fill numbering produce normalized trades; add invalid-row tests in successive red/green cycles.
+- [x] Calculation: `ledger/calculation.py`, `tests/test_calculation.py`. Public `build_ledger(ParseResult, rates) -> LedgerResult`. Tracer test: known cross-broker FIFO gives literal expected profit and quantity; successive tests cover duplicate chains, oversells, all fees and same-time string ID sorting.
+- [x] FX and CLI: `ledger/fx.py`, `ledger/output.py`, `ledger/__main__.py`, `tests/test_cli.py`. CLI tracer uses local HTTP fixture and checks literal CSV values; subsequent tests cover holiday fallback, unrounded calculations, fatal errors preserving output, and USD without HTTP.
 - [ ] Delivery: generate real `output/*.csv`, README, NOTES, development typecheck configuration; run individual test files regularly and full suite at end; commit explicit task files, review against pre-implementation baseline, commit fixes separately.
 
 ## Review focus

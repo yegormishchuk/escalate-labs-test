@@ -9,6 +9,23 @@ from ledger.parsing import parse_inputs
 
 
 class ParsingTests(unittest.TestCase):
+    def test_json_raw_preserves_numeric_precision_and_null_ticker_is_missing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "broker_a.csv").write_text('Date,Symbol,Side,Quantity,Price,Commission\n', encoding="utf-8")
+            (root / "broker_b.csv").write_text('Trade Date;Instrument;Direction;Quantity;Price;Currency;Fee\n', encoding="utf-8")
+            (root / "broker_c.json").write_text(
+                '{"orders":[{"symbol":null,"side":"hold","currency":"USD","fills":['
+                '{"executed_at":"2026-04-01T00:00:00Z","quantity":"1O",'
+                '"price":100.1234567890123456789,"fee":null}]}]}', encoding="utf-8"
+            )
+            result = parse_inputs(root)
+        self.assertCountEqual([a.reason for a in result.anomalies], ["missing_ticker", "bad_side", "unparseable_number"])
+        raw = json.loads(result.anomalies[0].raw, parse_float=Decimal)
+        self.assertEqual(raw["quantity"], "1O")
+        self.assertEqual(raw["price"], Decimal("100.1234567890123456789"))
+        self.assertIsNone(raw["fee"])
+
     def test_reports_independent_errors_and_rejects_nonfinite_numbers(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

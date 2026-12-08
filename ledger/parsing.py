@@ -47,7 +47,7 @@ def _append(result: ParseResult, broker: str, source_file: str, source_row: int,
         executed_at = _timestamp(values.get("date", ""), broker)
     except (ValueError, OverflowError):
         reasons.append("bad_date")
-    ticker = str(values.get("ticker", "")).strip().upper().split(".")[0]
+    ticker = str(values.get("ticker") or "").strip().upper().split(".")[0]
     if not ticker:
         reasons.append("missing_ticker")
     side = str(values.get("side", "")).strip().upper()
