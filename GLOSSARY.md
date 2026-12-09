@@ -1,20 +1,20 @@
 # Multi-broker trade ledger
 
-Учёт сделок из выгрузок нескольких брокеров и расчёт реализованной прибыли по тикерам.
+Trade records from multiple broker exports and realized profit and loss per ticker.
 
 ## Language
 
-**Trade (сделка)**:
-Покупка или продажа определённого количества инструмента по указанной цене у одного брокера.
+**Trade**:
+A purchase or sale of a specified quantity of an instrument at a given price through one broker.
 
-**Duplicate (дубликат)**:
-**Trade**, у которой брокер, тикер, направление, количество и цена совпадают с ранее сохранённой сделкой, а время отличается не более чем на одну секунду. Валюта и комиссия не участвуют в определении дубликата.
+**Duplicate**:
+A **Trade** with the same broker, ticker, side, quantity and price as a previously kept trade, executed no more than one second apart. Currency and fee are excluded from duplicate identification.
 
-**Open quantity (остаток позиции)**:
-Количество купленного инструмента, ещё не сопоставленное с продажами. Непокрытая часть продажи не создаёт отрицательного остатка и не погашается будущими покупками.
+**Open quantity**:
+The purchased quantity of an instrument that has not yet been matched to sales. The unmatched portion of a sale does not create a negative holding and is not covered by future purchases.
 
-**Trade fee (комиссия сделки)**:
-Комиссия отдельной **Trade** в валюте сделки или её эквивалент в USD.
+**Trade fee**:
+The commission for an individual **Trade**, expressed in the trade currency or its USD equivalent.
 
-**Ticker fees (суммарные комиссии по тикеру)**:
-Сумма комиссий в USD всех сохранённых **Trade** одного тикера, включая покупки с открытым остатком и продажи сверх остатка.
+**Ticker fees**:
+The total commissions in USD for all kept **Trade** records for one ticker, including purchases with an **Open quantity** and sales exceeding available holdings.
